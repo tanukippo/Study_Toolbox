@@ -1,0 +1,2048 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Study Tool Box（iPad / PC対応）</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0284c7;
+      --green: #10b981;
+      --red: #ef4444;
+      --amber: #f59e0b;
+      --border: #334155;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Segoe UI', sans-serif;
+      -webkit-tap-highlight-color: rgba(56, 189, 248, 0.2);
+    }
+    html { min-height: 100%; -webkit-text-size-adjust: 100%; }
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      background: var(--bg);
+      color: var(--text);
+      padding: max(16px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+      display: flex;
+      justify-content: center;
+      overflow-x: hidden;
+    }
+    .container {
+      width: min(100%, 1480px);
+      max-width: 1480px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      min-width: 0;
+      margin-inline: auto;
+    }
+    .app-header { display:flex; align-items:center; justify-content:center; position:relative; min-height:44px; }
+    .app-header h1 { flex:1; }
+    .screen-btn { min-height:42px; padding:9px 13px; border:1px solid var(--border); border-radius:9px; background:var(--card); color:var(--text); font-weight:bold; cursor:pointer; white-space:nowrap; }
+    .screen-btn:hover { border-color:var(--accent); color:var(--accent); }
+    body.is-fullscreen { padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); }
+    body.is-fullscreen .container, body.wide-view .container { width:100%; max-width:none; }
+    body.wide-view { padding: 8px; }
+    h1 { font-size: clamp(1.25rem, 3.2vw, 1.55rem); text-align: center; color: var(--accent); }
+    .sub-hint { text-align: center; font-size: 0.78rem; color: var(--muted); margin-top: -8px; }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+    @media (min-width: 640px) {
+      .panel { padding: 20px; }
+    }
+    label { font-size: 0.85rem; color: var(--muted); font-weight: bold; display: block; margin-bottom: 6px; }
+    input[type="text"], input[type="password"], select, textarea {
+      width: 100%;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 16px;
+      min-width: 0;
+    }
+    textarea { min-height: 130px; resize: vertical; line-height: 1.6; }
+
+    .inline-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .inline-row input { flex: 1 1 200px; }
+
+    /* タブUI */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      background: var(--card);
+      padding: 6px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .tab-btn {
+      flex: 1;
+      min-height: 44px;
+      padding: 10px 12px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--muted);
+      font-weight: bold;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #0f172a;
+    }
+    .tab-content { display: none; flex-direction: column; gap: 16px; min-width: 0; }
+    .tab-content.active { display: flex; }
+
+    /* 集中タイマー */
+    .timer-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .timer-left { display: flex; flex-direction: column; gap: 4px; }
+    .timer-label { font-size: 0.78rem; color: var(--muted); font-weight: bold; }
+    .timer-display {
+      font-size: 2rem;
+      font-weight: bold;
+      letter-spacing: 1px;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+    .timer-display.break-mode { color: var(--green); }
+    .timer-controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .timer-presets { display: flex; gap: 6px; flex-wrap: wrap; }
+    .btn-pill {
+      min-height: 36px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .btn-pill.active {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* 共通パーツ */
+    .drop-zone {
+      border: 2px dashed var(--border);
+      border-radius: 10px;
+      padding: 20px 14px;
+      text-align: center;
+      color: var(--muted);
+      cursor: pointer;
+      transition: border-color 0.2s;
+      min-height: 84px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .drop-zone:hover, .drop-zone.dragover { border-color: var(--accent); color: var(--text); }
+    .drop-zone img {
+      max-height: 200px;
+      max-width: 100%;
+      border-radius: 8px;
+      margin-top: 6px;
+      display: none;
+    }
+    .sr-file-input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .file-info {
+      margin-top: 4px;
+      font-size: 0.85rem;
+      color: var(--green);
+      display: none;
+      word-break: break-all;
+    }
+    .row { display: flex; gap: 12px; align-items: stretch; flex-wrap: wrap; }
+    .row > div { flex: 1 1 180px; min-width: 0; }
+    .action-bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    button.primary {
+      flex: 1 1 200px;
+      min-height: 46px;
+      padding: 12px 18px;
+      border: none;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #0f172a;
+      font-weight: bold;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    button.primary:hover { background: var(--accent-hover); color: #fff; }
+    button.primary:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-sub {
+      min-height: 40px;
+      background: var(--border);
+      color: var(--text);
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 0.85rem;
+      font-weight: bold;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-sub:hover { background: #475569; }
+    .status { text-align: center; font-size: 0.9rem; color: var(--accent); min-height: 20px; word-break: break-word; }
+
+    /* 結果表示共通 */
+    .results { display: none; flex-direction: column; gap: 16px; min-width: 0; }
+    .result-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .style-badge {
+      font-size: 0.78rem;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: bold;
+    }
+    .section-title { font-size: 0.9rem; color: var(--accent); font-weight: bold; margin-bottom: 8px; }
+    .summary-box, .points-list, .translation-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      line-height: 1.75;
+      font-size: 0.95rem;
+      word-break: break-word;
+      white-space: pre-wrap;
+    }
+    .translation-box { border-left: 3px solid var(--green); }
+    .points-list { padding-left: 28px; white-space: normal; }
+    .points-list li { margin-bottom: 6px; }
+    .points-list li:last-child { margin-bottom: 0; }
+
+    .answer-reveal-box {
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      border-radius: 8px;
+      padding: 14px;
+      line-height: 1.7;
+      font-size: 0.95rem;
+      white-space: pre-wrap;
+    }
+
+    /* 用語・英単語リスト */
+    .glossary-list, .vocab-list { display: flex; flex-direction: column; gap: 8px; }
+    .glossary-item, .vocab-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+    .glossary-term { font-weight: bold; color: var(--accent); font-size: 0.95rem; margin-bottom: 4px; }
+    .vocab-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
+    .vocab-word { font-weight: bold; color: var(--accent); font-size: 0.98rem; }
+    .vocab-meaning { font-weight: bold; color: var(--green); font-size: 0.9rem; }
+    .glossary-desc, .vocab-note { font-size: 0.88rem; color: var(--text); line-height: 1.6; }
+
+    /* クイズ設定・クイズカード */
+    .quiz-options {
+      display: none;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: rgba(56, 189, 248, 0.06);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 8px;
+      padding: 12px;
+    }
+    .quiz-options.show { display: flex; }
+    .quiz-options > div { flex: 1 1 160px; }
+
+    /* フラッシュカード */
+    .flashcard-section { display: none; flex-direction: column; gap: 12px; }
+    .flashcard-section.show { display: flex; }
+    .flashcard-topline { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
+    .flashcard-stage { perspective: 1000px; width:100%; min-height:230px; cursor:pointer; outline:none; }
+    .flashcard-inner { position:relative; min-height:230px; width:100%; transform-style:preserve-3d; transition:transform .45s ease; }
+    .flashcard-stage.flipped .flashcard-inner { transform:rotateY(180deg); }
+    .flashcard-face { position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; padding:24px; border:1px solid var(--accent); border-radius:14px; background:linear-gradient(145deg,#1e3a5f,#0f172a); box-shadow:0 8px 24px rgba(0,0,0,.22); }
+    .flashcard-face.back { transform:rotateY(180deg); background:linear-gradient(145deg,#064e3b,#0f172a); border-color:var(--green); }
+    .flashcard-side-label { font-size:.78rem; color:var(--muted); font-weight:bold; margin-bottom:14px; }
+    .flashcard-content { font-size:clamp(1.05rem,3vw,1.35rem); font-weight:bold; line-height:1.65; white-space:pre-wrap; overflow-wrap:anywhere; }
+    .flashcard-hint { color:var(--muted); font-size:.8rem; text-align:center; }
+    .flashcard-controls { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; }
+    .flashcard-controls button { flex:1 1 100px; }
+    .flashcard-progress { height:7px; background:var(--border); border-radius:99px; overflow:hidden; }
+    .flashcard-progress > div { height:100%; width:0; background:var(--accent); transition:width .2s; }
+    .flashcard-rating { display:flex; gap:10px; }
+    .flashcard-rating button { flex:1; min-height:42px; }
+    .flashcard-empty { color:var(--muted); text-align:center; padding:16px; }
+    .flashcard-filterbar { display:flex; gap:8px; flex-wrap:wrap; }
+    .flashcard-filterbar button.active { outline:2px solid var(--accent); color:var(--accent); }
+    .learning-dashboard { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+    .learning-stat { background:var(--bg); border:1px solid var(--border); border-radius:9px; padding:12px; min-width:0; }
+    .learning-stat strong { display:block; font-size:1.35rem; color:var(--accent); margin-top:3px; }
+    .learning-stat span { color:var(--muted); font-size:.78rem; }
+    .learning-week { display:flex; align-items:flex-end; gap:7px; height:92px; padding:8px 2px 0; }
+    .learning-day { flex:1; min-width:0; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; gap:5px; height:100%; }
+    .learning-day-bar { width:100%; max-width:28px; min-height:3px; background:var(--accent); border-radius:5px 5px 2px 2px; }
+    .learning-day small { font-size:.68rem; color:var(--muted); }
+    .learning-actions { display:flex; gap:8px; flex-wrap:wrap; }
+    @media(max-width:520px) { .learning-dashboard { grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; } .learning-stat { padding:9px 7px; } .learning-stat strong { font-size:1.12rem; } }
+
+    .quiz-header-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
+    .quiz-score-badge {
+      font-size: 0.85rem;
+      font-weight: bold;
+      color: var(--green);
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+    .quiz-list { display: flex; flex-direction: column; gap: 12px; }
+    .quiz-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 0.2s;
+    }
+    .quiz-card.correct { border-color: var(--green); }
+    .quiz-card.wrong { border-color: var(--red); }
+    .quiz-q-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .quiz-num { font-size: 0.8rem; font-weight: bold; color: var(--accent); }
+    .quiz-diff { font-size: 0.72rem; color: var(--muted); border: 1px solid var(--border); padding: 2px 8px; border-radius: 999px; }
+    .quiz-question { font-size: 0.98rem; font-weight: bold; line-height: 1.5; }
+    .quiz-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .quiz-answer-box {
+      display: none;
+      background: rgba(15, 23, 42, 0.7);
+      border-left: 3px solid var(--accent);
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+    .quiz-answer-box.show { display: block; }
+    .quiz-answer-label { color: var(--green); font-weight: bold; margin-bottom: 4px; }
+    .quiz-exp { color: var(--muted); font-size: 0.85rem; margin-top: 4px; }
+    .btn-judge {
+      min-height: 36px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .btn-judge.ok.active { background: var(--green); color: #0f172a; border-color: var(--green); }
+    .btn-judge.ng.active { background: var(--red); color: #fff; border-color: var(--red); }
+
+    /* 履歴パネル */
+    .history-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .history-list { display: flex; flex-direction: column; gap: 8px; }
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: border-color 0.2s;
+    }
+    .history-item:hover { border-color: var(--accent); }
+    .history-meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+    .history-tag { font-size: 0.72rem; color: var(--accent); font-weight: bold; }
+    .history-title { font-size: 0.9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .history-sub { font-size: 0.78rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .history-empty { font-size: 0.85rem; color: var(--muted); text-align: center; padding: 8px 0; }
+
+    /* 画面サイズ別レイアウト */
+    @media (min-width: 900px) {
+      body { padding: 24px clamp(20px, 3vw, 48px) 40px; }
+      .container { gap: 22px; }
+      .panel { padding: clamp(20px, 2vw, 30px); border-radius: 16px; }
+      .tab-content { gap: 20px; }
+      .summary-box, .points-list, .translation-box { padding: 20px; font-size: 1rem; }
+      .flashcard-stage, .flashcard-inner { min-height: 300px; }
+      .flashcard-face { padding: 36px; }
+    }
+    @media (min-width: 1200px) {
+      .container { gap: 24px; }
+      .tabs { gap: 12px; padding: 8px; }
+      .tab-btn { min-height: 52px; font-size: 1rem; }
+      .panel { gap: 18px; }
+      .flashcard-stage, .flashcard-inner { min-height: 340px; }
+    }
+    @media (max-width: 899px) {
+      body { padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
+      .container { gap: 14px; }
+      .panel { padding: 16px; }
+      .app-header { gap: 10px; }
+    }
+    @media (max-width: 600px) {
+      body { padding-left: max(10px, env(safe-area-inset-left)); padding-right: max(10px, env(safe-area-inset-right)); }
+      .container { gap: 12px; }
+      .app-header { align-items:stretch; }
+      .app-header h1 { text-align:left; align-self:center; font-size:1.25rem; }
+      .screen-btn { min-height:44px; padding:8px 10px; font-size:.78rem; }
+      .sub-hint { font-size:.7rem; line-height:1.5; margin-top:-5px; }
+      .panel { padding:13px; border-radius:10px; gap:12px; }
+      .tabs { display:grid; grid-template-columns:1fr; gap:5px; padding:5px; }
+      .tab-btn { min-height:48px; padding:10px 8px; font-size:.88rem; }
+      .row { gap:10px; }
+      .row > div { flex-basis:100%; }
+      .inline-row { align-items:stretch; }
+      .inline-row input { flex-basis:100%; }
+      .action-bar { align-items:stretch; }
+      .action-bar > * { flex:1 1 100%; }
+      button.primary { flex-basis:100%; min-height:48px; }
+      .btn-sub { min-height:44px; }
+      .result-header { align-items:flex-start; }
+      .flashcard-stage, .flashcard-inner { min-height:250px; }
+      .flashcard-face { padding:18px; }
+      .flashcard-rating { flex-direction:column; }
+      .flashcard-rating button { min-height:46px; }
+      .learning-dashboard { grid-template-columns:repeat(3,minmax(0,1fr)); }
+      .history-item { align-items:flex-start; }
+      input, select, textarea, button { touch-action:manipulation; }
+    }
+    @media (max-width: 380px) {
+      .app-header h1 { font-size:1.1rem; }
+      .screen-btn { font-size:.72rem; padding-inline:8px; }
+      .panel { padding:11px; }
+      .flashcard-stage, .flashcard-inner { min-height:220px; }
+      .flashcard-content { font-size:1rem; }
+      .learning-stat span { font-size:.68rem; }
+      .learning-stat strong { font-size:1rem; }
+    }
+    @media (orientation: landscape) and (max-height: 520px) {
+      body { padding-top: max(8px, env(safe-area-inset-top)); }
+      .container { gap:10px; }
+      .panel { padding:12px; }
+      .flashcard-stage, .flashcard-inner { min-height:190px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior:auto !important; transition-duration:.01ms !important; animation-duration:.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="app-header">
+      <h1>Study Tool Box</h1>
+      <button type="button" class="screen-btn" id="fullscreenBtn" aria-label="全画面表示に切り替え">⛶ 全画面</button>
+    </div>
+    <div class="sub-hint">PC・iPad・スマートフォン対応 ・ ショートカット: Ctrl + Enter（Mac / キーボード接続時は Cmd + Enter）</div>
+
+    <!-- 共通APIキー入力 -->
+    <div class="panel">
+      <div>
+        <label for="apiKey">Gemini APIキー（自動保存・空欄ならデモモード）</label>
+        <div class="inline-row">
+          <input type="password" id="apiKey" placeholder="AIzaSy...">
+          <button type="button" class="btn-sub" id="clearKeyBtn">キー削除</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- タブ切り替え -->
+    <div class="tabs">
+      <button type="button" class="tab-btn active" data-tab="studyTab">AI質問・解説＆タイマー</button>
+      <button type="button" class="tab-btn" data-tab="docTab">文書要約＆クイズ</button>
+    </div>
+
+    <!-- タブ1: AI質問・解説＆集中タイマー -->
+    <div id="studyTab" class="tab-content active">
+      <div class="panel">
+        <!-- 集中タイマー -->
+        <div class="timer-box">
+          <div class="timer-left">
+            <span class="timer-label" id="timerModeLabel">集中タイマー（25分）</span>
+            <span class="timer-display" id="timerDisplay">25:00</span>
+          </div>
+          <div class="timer-controls">
+            <div class="timer-presets">
+              <button type="button" class="btn-pill active" data-min="25" data-label="集中タイマー（25分）">25分</button>
+              <button type="button" class="btn-pill" data-min="5" data-label="休憩タイマー（5分）" data-break="1">休憩5分</button>
+              <button type="button" class="btn-pill" data-min="50" data-label="演習タイマー（50分）">50分</button>
+            </div>
+            <button type="button" class="btn-sub" id="timerStartBtn">スタート</button>
+            <button type="button" class="btn-sub" id="timerResetBtn">リセット</button>
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label for="studySubject">教科・分野（任意）</label>
+            <select id="studySubject">
+              <option value="指定なし" selected>指定なし（自動判別）</option>
+              <option value="数学">数学</option>
+              <option value="英語">英語</option>
+              <option value="国語">国語・古文・漢文</option>
+              <option value="理科">理科（物理・化学・生物・地学）</option>
+              <option value="社会">社会（歴史・地理・公民）</option>
+              <option value="プログラミング・情報">プログラミング・情報</option>
+            </select>
+          </div>
+          <div>
+            <label for="studyMode">解説スタイル</label>
+            <select id="studyMode">
+              <option value="step" selected>ステップ解説（途中式・考え方を丁寧に）</option>
+              <option value="hint">ヒントだけ（答えは言わずに解き方の糸口）</option>
+              <option value="simple">超わかりやすく（基礎からかみ砕いて）</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label for="studyQuestion">わからない問題・質問（写真がある場合は空欄でもOK）</label>
+          <textarea id="studyQuestion" placeholder="例: この二次方程式の解き方がわかりません / 関係代名詞のwhichとthatの違いを教えて"></textarea>
+        </div>
+
+        <div>
+          <label>問題やノートの写真（タップして写真やファイルを選択）</label>
+          <div class="drop-zone" id="studyDropZone" role="button" tabindex="0" aria-label="問題の写真を選択">
+            <span id="studyDropText">タップして画像を選ぶ、またはここにドロップ</span>
+            <input type="file" id="studyFileInput" class="sr-file-input" accept="image/*">
+            <img id="studyPreviewImg" alt="プレビュー">
+          </div>
+        </div>
+
+        <div class="action-bar">
+          <button type="button" class="primary" id="studyAskBtn">AIに質問・解説してもらう</button>
+          <button type="button" class="btn-sub" id="studyResetBtn">入力クリア</button>
+        </div>
+        <div class="status" id="studyStatus"></div>
+      </div>
+
+      <div class="panel results" id="studyResults">
+        <div class="result-header">
+          <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+            <span style="font-weight: bold; font-size: 1.1rem;">解説結果</span>
+            <span class="style-badge" id="studyResBadge">ステップ解説</span>
+          </div>
+          <button type="button" class="btn-sub" id="studyCopyBtn">解説をコピー</button>
+        </div>
+
+        <div>
+          <div class="section-title">ポイント・考え方</div>
+          <div class="summary-box" id="studyResCore">-</div>
+        </div>
+
+        <div>
+          <div class="section-title">詳しい手順・解説</div>
+          <ul class="points-list" id="studyResSteps"></ul>
+        </div>
+
+        <div>
+          <div class="section-title">最終的な答え・まとめ</div>
+          <div class="answer-reveal-box" id="studyResAnswer">-</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- タブ2: 文書要約＆クイズ -->
+    <div id="docTab" class="tab-content">
+      <div class="panel">
+        <div>
+          <label>ファイルをアップロード（テキスト / PDF / 画像 など）</label>
+          <div class="drop-zone" id="docDropZone" role="button" tabindex="0" aria-label="文書ファイルを選択">
+            <span id="docDropText">タップしてファイルを選ぶ、またはここにドロップ</span>
+            <input type="file" id="docFileInput" class="sr-file-input" accept=".txt,.md,.csv,.json,.html,.pdf,image/*,text/*,application/pdf">
+            <div class="file-info" id="docFileInfo"></div>
+          </div>
+        </div>
+
+        <div>
+          <label for="docText">または、ここに文章を直接貼り付け</label>
+          <textarea id="docText" placeholder="要約・翻訳・クイズ化したい文章やメモ、記事などをここに貼り付けてください..."></textarea>
+        </div>
+
+        <div class="row">
+          <div>
+            <label for="outputStyle">出力スタイル</label>
+            <select id="outputStyle">
+              <option value="standard" selected>標準（読みやすい要約＆要点）</option>
+              <option value="quiz">一問一答クイズ（要約＋確認問題）</option>
+              <option value="flashcards">暗記カード（めくって覚える）</option>
+              <option value="english">英語翻訳＋重要単語（和訳・要約・語彙）</option>
+              <option value="note">ノート風（重要語句・数値・定義を整理）</option>
+              <option value="simple">かみ砕き（専門用語を避けてやさしく説明）</option>
+              <option value="todo">ToDo抽出（やるべき行動・手順を優先）</option>
+            </select>
+          </div>
+          <div>
+            <label for="detailLevel">まとめの詳しさ</label>
+            <select id="detailLevel">
+              <option value="short">サクッと短め（要点3つ）</option>
+              <option value="standard" selected>標準（バランス良く5つ前後）</option>
+              <option value="detailed">詳しく（重要な背景も含めて網羅）</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="quiz-options" id="quizOptions">
+          <div>
+            <label for="quizCount">出題数</label>
+            <select id="quizCount">
+              <option value="3" selected>3問（サクッと確認）</option>
+              <option value="5">5問（しっかり演習）</option>
+              <option value="8">8問（網羅テスト）</option>
+            </select>
+          </div>
+          <div>
+            <label for="quizDifficulty">難易度</label>
+            <select id="quizDifficulty">
+              <option value="easy">かんたん（基本用語・事実）</option>
+              <option value="normal" selected>ふつう（要点の理解）</option>
+              <option value="hard">むずかしい（応用・細部・理由）</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="action-bar">
+          <button type="button" class="primary" id="summarizeBtn">実行する</button>
+          <button type="button" class="btn-sub" id="docResetBtn">入力クリア</button>
+        </div>
+
+        <div class="status" id="docStatus"></div>
+      </div>
+
+      <div class="panel results" id="docResults">
+        <div class="result-header">
+          <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+            <span style="font-weight: bold; font-size: 1.1rem;">まとめ結果</span>
+            <span class="style-badge" id="resStyleBadge">標準</span>
+          </div>
+          <button type="button" class="btn-sub" id="copyBtn">結果をコピー</button>
+        </div>
+
+        <div id="translationSection" style="display: none;">
+          <div class="section-title">日本語訳</div>
+          <div class="translation-box" id="resTranslation">-</div>
+        </div>
+
+        <div>
+          <div class="section-title">全体の要約</div>
+          <div class="summary-box" id="resSummary">-</div>
+        </div>
+
+        <div>
+          <div class="section-title" id="resPointsTitle">要点（箇条書き）</div>
+          <ul class="points-list" id="resPoints"></ul>
+        </div>
+
+        <div id="flashcardSection" class="flashcard-section">
+          <div class="flashcard-topline">
+            <div class="section-title" style="margin:0;">めくって覚える暗記カード</div>
+            <span class="quiz-score-badge" id="flashcardCounter">1 / 1</span>
+          </div>
+          <div class="flashcard-filterbar" aria-label="カードの表示切り替え">
+            <button type="button" class="btn-sub active" data-card-filter="all">すべて</button>
+            <button type="button" class="btn-sub" data-card-filter="weak">苦手だけ</button>
+            <button type="button" class="btn-sub" data-card-filter="due">復習予定だけ</button>
+          </div>
+          <div class="flashcard-progress"><div id="flashcardProgressBar"></div></div>
+          <div class="flashcard-stage" id="flashcardStage" role="button" tabindex="0" aria-label="カードをめくる">
+            <div class="flashcard-inner">
+              <div class="flashcard-face front"><div class="flashcard-side-label">QUESTION</div><div class="flashcard-content" id="flashcardFront">カードを読み込んでください</div></div>
+              <div class="flashcard-face back"><div class="flashcard-side-label">ANSWER</div><div class="flashcard-content" id="flashcardBack"></div></div>
+            </div>
+          </div>
+          <div class="flashcard-hint">カードをタップすると裏返ります。答えを思い出してから確認しましょう。</div>
+          <div class="flashcard-controls">
+            <button type="button" class="btn-sub" id="flashcardPrev">← 前へ</button>
+            <button type="button" class="primary" id="flashcardFlip">答えを見る</button>
+            <button type="button" class="btn-sub" id="flashcardNext">次へ →</button>
+          </div>
+          <div class="flashcard-rating">
+            <button type="button" class="btn-judge ng" id="flashcardAgain">× もう一度</button>
+            <button type="button" class="btn-judge ok" id="flashcardKnown">✓ 覚えた</button>
+          </div>
+          <div class="flashcard-hint" id="flashcardKnownCount">覚えた: 0 / 0</div>
+          <div class="flashcard-controls">
+            <button type="button" class="btn-sub" id="flashcardShuffle">シャッフル</button>
+            <button type="button" class="btn-sub" id="flashcardRestart">最初から</button>
+          </div>
+        </div>
+
+        <div id="quizSection" style="display: none;">
+          <div class="quiz-header-bar">
+            <div class="section-title" style="margin-bottom: 0;">一問一答クイズ</div>
+            <span class="quiz-score-badge" id="quizScoreBadge">スコア: 0 / 0</span>
+          </div>
+          <div class="learning-actions" style="margin-bottom:10px;">
+            <button type="button" class="btn-sub" id="quizWrongOnlyBtn">間違えた問題だけ表示</button>
+            <button type="button" class="btn-sub" id="quizShowAllBtn" style="display:none;">すべて表示</button>
+          </div>
+          <div class="quiz-list" id="resQuizList"></div>
+        </div>
+
+        <div id="vocabSection" style="display: none;">
+          <div class="section-title">重要単語・熟語リスト</div>
+          <div class="vocab-list" id="resVocab"></div>
+        </div>
+
+        <div id="glossarySection" style="display: none;">
+          <div class="section-title">専門用語・キーワード解説</div>
+          <div class="glossary-list" id="resGlossary"></div>
+        </div>
+      </div>
+    <div class="panel" id="learningDashboardPanel">
+      <div class="history-header">
+        <label style="margin-bottom:0;">学習記録</label>
+        <span class="style-badge">このブラウザに保存</span>
+      </div>
+      <div class="learning-dashboard">
+        <div class="learning-stat"><span>累計復習回数</span><strong id="learningTotalReviews">0</strong></div>
+        <div class="learning-stat"><span>習得したカード</span><strong id="learningMastered">0</strong></div>
+        <div class="learning-stat"><span>復習待ち</span><strong id="learningDue">0</strong></div>
+      </div>
+      <div style="margin-top:14px;">
+        <div class="section-title">直近7日間の復習</div>
+        <div class="learning-week" id="learningWeekChart" aria-label="直近7日間の復習回数"></div>
+      </div>
+      <div class="learning-actions" style="margin-top:10px;">
+        <button type="button" class="btn-sub" id="learningResetBtn">学習記録をリセット</button>
+      </div>
+      <div class="flashcard-hint" id="learningSaveHint">復習結果は自動保存されます。</div>
+    </div>
+    </div>
+
+    <!-- 履歴パネル -->
+    <div class="panel">
+      <div class="history-header">
+        <label style="margin-bottom: 0;">直近の履歴（タップで再表示・最大15件）</label>
+        <button type="button" class="btn-sub" id="clearHistoryBtn">履歴を消去</button>
+      </div>
+      <div class="history-list" id="historyList"></div>
+    </div>
+  </div>
+
+  <script>
+    const MODEL_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent';
+    const STORAGE_KEY_API = 'ai_toolbox_gemini_api_key';
+    const STORAGE_KEY_HISTORY = 'ai_toolbox_study_history_v1';
+    const STORAGE_KEY_LEARNING = 'ai_toolbox_flashcard_learning_v1';
+
+    const STYLE_LABELS = {
+      standard: '標準',
+      quiz: '一問一答クイズ',
+      english: '英語翻訳＋重要単語',
+      note: 'ノート風',
+      simple: 'かみ砕き',
+      todo: 'ToDo抽出',
+      flashcards: '暗記カード（フラッシュカード）'
+    };
+
+    const STUDY_MODE_LABELS = {
+      step: 'ステップ解説',
+      hint: 'ヒントだけ',
+      simple: '超わかりやすく'
+    };
+
+    const DIFF_LABELS = {
+      easy: 'かんたん',
+      normal: 'ふつう',
+      hard: 'むずかしい'
+    };
+
+    const apiKeyInput = document.getElementById('apiKey');
+    const clearKeyBtn = document.getElementById('clearKeyBtn');
+    const historyListEl = document.getElementById('historyList');
+    const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+
+    // --- クリップボードコピー ---
+    function copyToClipboard(text, onSuccess) {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(onSuccess).catch(() => fallbackCopy(text, onSuccess));
+      } else {
+        fallbackCopy(text, onSuccess);
+      }
+    }
+
+    function fallbackCopy(text, onSuccess) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        document.execCommand('copy');
+        onSuccess();
+      } catch (e) {
+        console.error('Copy failed:', e);
+      } finally {
+        document.body.removeChild(ta);
+      }
+    }
+
+    // --- 1. APIキー管理 ---
+    const savedApiKey = localStorage.getItem(STORAGE_KEY_API);
+    if (savedApiKey) apiKeyInput.value = savedApiKey;
+    apiKeyInput.addEventListener('input', () => {
+      const val = apiKeyInput.value.trim();
+      if (val) localStorage.setItem(STORAGE_KEY_API, val);
+      else localStorage.removeItem(STORAGE_KEY_API);
+    });
+    clearKeyBtn.addEventListener('click', () => {
+      apiKeyInput.value = '';
+      localStorage.removeItem(STORAGE_KEY_API);
+    });
+
+    // --- 2. タブ切り替え ---
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.toggle('active', c.id === tabId));
+    }
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    // --- 3. 履歴管理 ---
+    function loadHistory() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY_HISTORY) || '[]');
+      } catch {
+        return [];
+      }
+    }
+
+    function saveHistoryItem(entry) {
+      const items = loadHistory();
+      items.unshift({
+        id: Date.now(),
+        time: new Date().toLocaleString('ja-JP', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }),
+        ...entry
+      });
+      localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(items.slice(0, 15)));
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const items = loadHistory();
+      historyListEl.innerHTML = '';
+
+      if (items.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'history-empty';
+        empty.textContent = 'まだ履歴はありません。質問または要約を実行するとここに残ります。';
+        historyListEl.appendChild(empty);
+        return;
+      }
+
+      items.forEach(item => {
+        const row = document.createElement('div');
+        row.className = 'history-item';
+
+        const meta = document.createElement('div');
+        meta.className = 'history-meta';
+
+        const tag = document.createElement('span');
+        tag.className = 'history-tag';
+        tag.textContent = `${item.type === 'study' ? 'AI質問・解説' : '文書要約'}・${item.time}`;
+
+        const title = document.createElement('span');
+        title.className = 'history-title';
+        title.textContent = item.title;
+
+        const sub = document.createElement('span');
+        sub.className = 'history-sub';
+        sub.textContent = item.subtitle;
+
+        meta.appendChild(tag);
+        meta.appendChild(title);
+        meta.appendChild(sub);
+
+        const openBtn = document.createElement('button');
+        openBtn.type = 'button';
+        openBtn.className = 'btn-sub';
+        openBtn.textContent = '表示';
+
+        row.appendChild(meta);
+        row.appendChild(openBtn);
+
+        row.addEventListener('click', () => {
+          if (item.type === 'study') {
+            switchTab('studyTab');
+            showStudyResults(item.payload);
+            studyStatus.textContent = '履歴から表示中';
+          } else {
+            switchTab('docTab');
+            showDocResults(item.payload);
+            docStatus.textContent = '履歴から表示中';
+          }
+        });
+
+        historyListEl.appendChild(row);
+      });
+    }
+
+    clearHistoryBtn.addEventListener('click', () => {
+      localStorage.removeItem(STORAGE_KEY_HISTORY);
+      renderHistory();
+    });
+    renderHistory();
+
+    // --- 4. 共通: JSON抽出 & リトライ付きAPI呼び出し ---
+    function extractJsonOrFallback(rawText, fallbackFn) {
+      let cleaned = rawText.replace(/```json/gi, '').replace(/```/g, '').trim();
+      const firstBrace = cleaned.indexOf('{');
+      const lastBrace = cleaned.lastIndexOf('}');
+      if (firstBrace !== -1 && lastBrace !== -1 && lastBrace > firstBrace) {
+        cleaned = cleaned.slice(firstBrace, lastBrace + 1);
+      }
+      try {
+        return JSON.parse(cleaned);
+      } catch (e) {
+        return fallbackFn(rawText, e);
+      }
+    }
+
+    async function callGeminiWithRetry(apiKey, bodyObj, onRetryStatus, maxRetries = 2) {
+      let lastError = null;
+      for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        try {
+          const response = await fetch(`${MODEL_URL}?key=${encodeURIComponent(apiKey)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(bodyObj)
+          });
+
+          if (!response.ok) {
+            const errData = await response.json().catch(() => ({}));
+            const msg = errData.error?.message || `APIリクエストに失敗しました (${response.status})`;
+            const isRetryable = response.status === 429 || response.status >= 500 || /quota|rate|overload|temporarily/i.test(msg);
+            if (isRetryable && attempt < maxRetries) {
+              const waitSec = (attempt + 1) * 2;
+              if (onRetryStatus) onRetryStatus(`混雑・制限のため ${waitSec}秒後に自動再試行します (${attempt + 1}/${maxRetries})...`);
+              await new Promise(r => setTimeout(r, waitSec * 1000));
+              continue;
+            }
+            throw new Error(msg);
+          }
+
+          return await response.json();
+        } catch (err) {
+          lastError = err;
+          if (attempt < maxRetries) {
+            const waitSec = (attempt + 1) * 2;
+            if (onRetryStatus) onRetryStatus(`通信エラーのため ${waitSec}秒後に自動再試行します (${attempt + 1}/${maxRetries})...`);
+            await new Promise(r => setTimeout(r, waitSec * 1000));
+          } else {
+            throw lastError;
+          }
+        }
+      }
+      throw lastError;
+    }
+
+    // ==========================================
+    // 5. 集中タイマー
+    // ==========================================
+    const timerDisplay = document.getElementById('timerDisplay');
+    const timerModeLabel = document.getElementById('timerModeLabel');
+    const timerStartBtn = document.getElementById('timerStartBtn');
+    const timerResetBtn = document.getElementById('timerResetBtn');
+    const timerPresets = document.querySelectorAll('.btn-pill[data-min]');
+
+    let timerDurationSec = 25 * 60;
+    let timerRemainingSec = timerDurationSec;
+    let timerInterval = null;
+
+    function updateTimerUI() {
+      const m = String(Math.floor(timerRemainingSec / 60)).padStart(2, '0');
+      const s = String(timerRemainingSec % 60).padStart(2, '0');
+      timerDisplay.textContent = `${m}:${s}`;
+    }
+
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      timerStartBtn.textContent = 'スタート';
+    }
+
+    timerPresets.forEach(btn => {
+      btn.addEventListener('click', () => {
+        stopTimer();
+        timerPresets.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        timerDurationSec = Number(btn.dataset.min) * 60;
+        timerRemainingSec = timerDurationSec;
+        timerModeLabel.textContent = btn.dataset.label;
+        timerDisplay.classList.toggle('break-mode', btn.dataset.break === '1');
+        updateTimerUI();
+      });
+    });
+
+    timerStartBtn.addEventListener('click', () => {
+      if (timerInterval) {
+        stopTimer();
+        return;
+      }
+      if (timerRemainingSec <= 0) timerRemainingSec = timerDurationSec;
+      timerStartBtn.textContent = '一時停止';
+      timerInterval = setInterval(() => {
+        timerRemainingSec -= 1;
+        updateTimerUI();
+        if (timerRemainingSec <= 0) {
+          stopTimer();
+          timerModeLabel.textContent = '時間になりました！おつかれさま！';
+        }
+      }, 1000);
+    });
+
+    timerResetBtn.addEventListener('click', () => {
+      stopTimer();
+      timerRemainingSec = timerDurationSec;
+      updateTimerUI();
+    });
+
+    // ==========================================
+    // 6. AI質問・解説タブ
+    // ==========================================
+    const studySubject = document.getElementById('studySubject');
+    const studyMode = document.getElementById('studyMode');
+    const studyQuestion = document.getElementById('studyQuestion');
+    const studyDropZone = document.getElementById('studyDropZone');
+    const studyFileInput = document.getElementById('studyFileInput');
+    const studyPreviewImg = document.getElementById('studyPreviewImg');
+    const studyDropText = document.getElementById('studyDropText');
+    const studyAskBtn = document.getElementById('studyAskBtn');
+    const studyResetBtn = document.getElementById('studyResetBtn');
+    const studyStatus = document.getElementById('studyStatus');
+    const studyResults = document.getElementById('studyResults');
+    const studyResBadge = document.getElementById('studyResBadge');
+    const studyResCore = document.getElementById('studyResCore');
+    const studyResSteps = document.getElementById('studyResSteps');
+    const studyResAnswer = document.getElementById('studyResAnswer');
+    const studyCopyBtn = document.getElementById('studyCopyBtn');
+
+    let studyImageBase64 = null;
+    let studyImageMimeType = null;
+
+    studyDropZone.addEventListener('click', () => studyFileInput.click());
+    studyDropZone.addEventListener('dragover', (e) => { e.preventDefault(); studyDropZone.classList.add('dragover'); });
+    studyDropZone.addEventListener('dragleave', () => studyDropZone.classList.remove('dragover'));
+    studyDropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      studyDropZone.classList.remove('dragover');
+      if (e.dataTransfer.files.length) handleStudyFile(e.dataTransfer.files[0]);
+    });
+    studyFileInput.addEventListener('change', (e) => {
+      if (e.target.files.length) handleStudyFile(e.target.files[0]);
+    });
+
+    function handleStudyFile(file) {
+      if (!file.type.startsWith('image/') && !/\.(jpg|jpeg|png|webp|gif|heic)$/i.test(file.name)) return;
+      studyImageMimeType = file.type || 'image/jpeg';
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        studyPreviewImg.src = e.target.result;
+        studyPreviewImg.style.display = 'inline-block';
+        studyDropText.style.display = 'none';
+        studyImageBase64 = e.target.result.split(',')[1];
+      };
+      reader.readAsDataURL(file);
+    }
+
+    studyResetBtn.addEventListener('click', () => {
+      studyQuestion.value = '';
+      studyFileInput.value = '';
+      studyImageBase64 = null;
+      studyImageMimeType = null;
+      studyPreviewImg.src = '';
+      studyPreviewImg.style.display = 'none';
+      studyDropText.style.display = 'inline';
+      studyStatus.textContent = '';
+      studyResults.style.display = 'none';
+    });
+
+    studyAskBtn.addEventListener('click', async () => {
+      const apiKey = apiKeyInput.value.trim();
+      const question = studyQuestion.value.trim();
+      const subject = studySubject.value;
+      const modeKey = studyMode.value;
+
+      if (!question && !studyImageBase64) {
+        studyStatus.textContent = '質問を入力するか、問題の写真を選択してください。';
+        return;
+      }
+
+      studyAskBtn.disabled = true;
+      studyResults.style.display = 'none';
+
+      if (!apiKey) {
+        studyStatus.textContent = 'デモモードで解説を生成中...';
+        setTimeout(() => {
+          const demoData = {
+            mode: modeKey,
+            subject,
+            core: `これは「${STUDY_MODE_LABELS[modeKey]}」モードのデモ表示です。APIキーを入力すると、入力した問題や写真に合わせて丁寧に解説します。`,
+            steps: modeKey === 'hint'
+              ? [
+                  'まずは問題文で「何を求めるのか」に印をつけましょう。',
+                  '使えそうな公式や基本ルールを1つ思い出してみてください。',
+                  '途中まで計算できたら、もう一度答え合わせをしてみましょう。'
+                ]
+              : [
+                  'Step 1: 問題文の条件を整理します。',
+                  'Step 2: 基本の公式やルールに当てはめて順番に考えます。',
+                  'Step 3: 単位や符号のミスがないか見直します。'
+                ],
+            answer: modeKey === 'hint'
+              ? 'ヒントモードのため最終的な答えは伏せています。自力で解けたら「ステップ解説」で確認しましょう！'
+              : 'デモの解答例: x = 3（APIキー設定後に実際の問題の答えが表示されます）'
+          };
+          showStudyResults(demoData);
+          saveHistoryItem({
+            type: 'study',
+            title: `${question ? question.slice(0, 28) : '写真の質問'} [${STUDY_MODE_LABELS[modeKey]}]`,
+            subtitle: demoData.core,
+            payload: demoData
+          });
+          studyStatus.textContent = '完了（デモモード）';
+          studyAskBtn.disabled = false;
+        }, 500);
+        return;
+      }
+
+      studyStatus.textContent = 'AIが問題を読み取って解説を作成中...';
+      try {
+        const modeInstruction = {
+          step: '途中式や考え方の手順を省略せず、ステップごとにわかりやすく解説し、最後に最終的な答えを明確に示してください。',
+          hint: '最終的な答えは絶対に書かず、自力で解けるようになるための「考え方」「着眼点」「最初の1〜2ステップのヒント」だけを優しく教えてください。answer欄には「ヒントモードのため答えは非表示です」と入れてください。',
+          simple: '専門用語をできるだけ避け、基礎が苦手な人でもイメージしやすい例えや言葉でかみ砕いて説明し、最後に答えを示してください。'
+        }[modeKey];
+
+        const prompt = `
+あなたは親切で優秀な家庭教師です。
+以下の質問（テキストまたは添付された問題・ノートの画像）に対して、日本語で解説を作成してください。
+教科: ${subject}
+解説スタイル: ${modeInstruction}
+
+JSON以外の前置き・解説・コードブロックは一切出力しないでください。
+文字列内には改行やエスケープされていない二重引用符（"）を入れないでください。
+
+{
+  "core": "この問題・質問の核心となるポイントや考え方（2〜3文）",
+  "steps": [
+    "手順・解説1",
+    "手順・解説2"
+  ],
+  "answer": "最終的な答えと短いまとめ（ヒントモード時は非表示メッセージ）"
+}
+
+${question ? `--- 質問内容 ---\n${question}` : ''}`;
+
+        const parts = [{ text: prompt }];
+        if (studyImageBase64) {
+          parts.push({ inline_data: { mime_type: studyImageMimeType, data: studyImageBase64 } });
+        }
+
+        const json = await callGeminiWithRetry(
+          apiKey,
+          {
+            contents: [{ parts }],
+            generationConfig: { maxOutputTokens: 2048, temperature: 0.2 }
+          },
+          (msg) => { studyStatus.textContent = msg; }
+        );
+
+        const rawText = json.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        const parsed = extractJsonOrFallback(rawText, (raw) => ({
+          core: raw,
+          steps: ['（※JSON形式での解析に失敗したため、AIの回答をそのまま上に表示しています）'],
+          answer: '-'
+        }));
+
+        const data = {
+          mode: modeKey,
+          subject,
+          core: parsed.core || '-',
+          steps: Array.isArray(parsed.steps) ? parsed.steps : [],
+          answer: parsed.answer || '-'
+        };
+
+        showStudyResults(data);
+        saveHistoryItem({
+          type: 'study',
+          title: `${question ? question.slice(0, 28) : '写真の質問'} [${STUDY_MODE_LABELS[modeKey]}]`,
+          subtitle: data.core,
+          payload: data
+        });
+        studyStatus.textContent = '解説が完了しました！';
+      } catch (err) {
+        console.error(err);
+        studyStatus.textContent = 'エラー: ' + err.message;
+      } finally {
+        studyAskBtn.disabled = false;
+      }
+    });
+
+    function showStudyResults(data) {
+      studyResBadge.textContent = `${data.subject && data.subject !== '指定なし' ? data.subject + ' / ' : ''}${STUDY_MODE_LABELS[data.mode] || '解説'}`;
+      studyResCore.textContent = data.core || '-';
+      studyResSteps.innerHTML = '';
+      (data.steps || []).forEach(st => {
+        const li = document.createElement('li');
+        li.textContent = st;
+        studyResSteps.appendChild(li);
+      });
+      studyResAnswer.textContent = data.answer || '-';
+      studyResults.style.display = 'flex';
+    }
+
+    studyCopyBtn.addEventListener('click', () => {
+      const stepsText = Array.from(studyResSteps.querySelectorAll('li')).map(li => `・${li.textContent}`).join('\n');
+      const fullText = `【${studyResBadge.textContent}】\n\n【ポイント・考え方】\n${studyResCore.textContent}\n\n【詳しい手順・解説】\n${stepsText}\n\n【答え・まとめ】\n${studyResAnswer.textContent}`;
+      copyToClipboard(fullText, () => {
+        studyCopyBtn.textContent = 'コピーしました！';
+        setTimeout(() => { studyCopyBtn.textContent = '解説をコピー'; }, 1500);
+      });
+    });
+
+    // ==========================================
+    // 7. 文書要約＆クイズタブ
+    // ==========================================
+    const docDropZone = document.getElementById('docDropZone');
+    const docFileInput = document.getElementById('docFileInput');
+    const docFileInfo = document.getElementById('docFileInfo');
+    const docText = document.getElementById('docText');
+    const outputStyle = document.getElementById('outputStyle');
+    const detailLevel = document.getElementById('detailLevel');
+    const quizOptions = document.getElementById('quizOptions');
+    const quizCount = document.getElementById('quizCount');
+    const quizDifficulty = document.getElementById('quizDifficulty');
+    const summarizeBtn = document.getElementById('summarizeBtn');
+    const docResetBtn = document.getElementById('docResetBtn');
+    const docStatus = document.getElementById('docStatus');
+    const docResults = document.getElementById('docResults');
+    const resStyleBadge = document.getElementById('resStyleBadge');
+    const translationSection = document.getElementById('translationSection');
+    const resTranslation = document.getElementById('resTranslation');
+    const resSummary = document.getElementById('resSummary');
+    const resPointsTitle = document.getElementById('resPointsTitle');
+    const resPoints = document.getElementById('resPoints');
+    const quizSection = document.getElementById('quizSection');
+    const quizScoreBadge = document.getElementById('quizScoreBadge');
+    const resQuizList = document.getElementById('resQuizList');
+    const vocabSection = document.getElementById('vocabSection');
+    const resVocab = document.getElementById('resVocab');
+    const glossarySection = document.getElementById('glossarySection');
+    const resGlossary = document.getElementById('resGlossary');
+    const copyBtn = document.getElementById('copyBtn');
+    const flashcardSection = document.getElementById('flashcardSection');
+    const flashcardStage = document.getElementById('flashcardStage');
+    const flashcardFront = document.getElementById('flashcardFront');
+    const flashcardBack = document.getElementById('flashcardBack');
+    const flashcardCounter = document.getElementById('flashcardCounter');
+    const flashcardProgressBar = document.getElementById('flashcardProgressBar');
+    const flashcardKnownCount = document.getElementById('flashcardKnownCount');
+    let activeFlashcards = [];
+    let flashcardIndex = 0;
+    let flashcardKnown = new Set();
+    let fullFlashcardDeck = [];
+    let currentFlashcardFilter = 'all';
+    let currentDeckKey = 'default-deck';
+    let learningData = loadLearningData();
+    renderLearningDashboard();
+
+    let docUploadedBase64 = null;
+    let docUploadedMimeType = null;
+    let docUploadedFileName = '';
+
+    outputStyle.addEventListener('change', () => {
+      quizOptions.classList.toggle('show', outputStyle.value === 'quiz');
+    });
+
+    docDropZone.addEventListener('click', () => docFileInput.click());
+    docDropZone.addEventListener('dragover', (e) => { e.preventDefault(); docDropZone.classList.add('dragover'); });
+    docDropZone.addEventListener('dragleave', () => docDropZone.classList.remove('dragover'));
+    docDropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      docDropZone.classList.remove('dragover');
+      if (e.dataTransfer.files.length) handleDocFile(e.dataTransfer.files[0]);
+    });
+    docFileInput.addEventListener('change', (e) => {
+      if (e.target.files.length) handleDocFile(e.target.files[0]);
+    });
+
+    function handleDocFile(file) {
+      docUploadedBase64 = null;
+      docUploadedMimeType = null;
+      docUploadedFileName = file.name;
+
+      if (file.type.startsWith('text/') || /\.(txt|md|csv|json|html)$/i.test(file.name)) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          docText.value = e.target.result;
+          docFileInfo.textContent = `読み込み完了: ${file.name}（テキスト欄に反映しました）`;
+          docFileInfo.style.display = 'block';
+        };
+        reader.readAsText(file);
+      } else {
+        docUploadedMimeType = file.type || 'application/pdf';
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          docUploadedBase64 = e.target.result.split(',')[1];
+          docFileInfo.textContent = `準備完了: ${file.name}（このまま実行できます）`;
+          docFileInfo.style.display = 'block';
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+
+    docResetBtn.addEventListener('click', () => {
+      docText.value = '';
+      docFileInput.value = '';
+      docUploadedBase64 = null;
+      docUploadedMimeType = null;
+      docUploadedFileName = '';
+      docFileInfo.textContent = '';
+      docFileInfo.style.display = 'none';
+      docStatus.textContent = '';
+      docResults.style.display = 'none';
+    });
+
+    summarizeBtn.addEventListener('click', async () => {
+      const apiKey = apiKeyInput.value.trim();
+      const text = docText.value.trim();
+      const styleKey = outputStyle.value;
+      const levelKey = detailLevel.value;
+      const qCount = Number(quizCount.value);
+      const qDiff = quizDifficulty.value;
+
+      if (!text && !docUploadedBase64) {
+        docStatus.textContent = '文章を入力するか、ファイルをアップロードしてください。';
+        return;
+      }
+
+      summarizeBtn.disabled = true;
+      docResults.style.display = 'none';
+
+      if (!apiKey) {
+        docStatus.textContent = 'デモモードで生成中...';
+        setTimeout(() => {
+          const isEnglishMode = styleKey === 'english';
+          const isQuizMode = styleKey === 'quiz';
+
+          const demoQuizAll = [
+            { question: 'ブラウザ内にAPIキーや履歴を保存する仕組みを何と呼びますか？', answer: 'localStorage（ローカルストレージ）', explanation: 'ページを再読み込みしてもデータを保持できるブラウザの機能です。', difficulty: DIFF_LABELS[qDiff] },
+            { question: 'このツールで現在のタブの処理を素早く実行するショートカットキーは？', answer: 'Ctrl + Enter（Cmd + Enter）', explanation: '入力欄から手を離さずにそのまま実行できます。', difficulty: DIFF_LABELS[qDiff] },
+            { question: 'AIに作業内容を伝える指示文のことを何と言いますか？', answer: 'プロンプト', explanation: '出力形式や条件を細かく指定することで精度が上がります。', difficulty: DIFF_LABELS[qDiff] },
+            { question: '通信エラーやレート制限時にこのツールが行う動作は？', answer: '自動リトライ（再試行）', explanation: '数秒待ってから最大2回まで自動で再送信します。', difficulty: DIFF_LABELS[qDiff] },
+            { question: '文書要約タブで読み込めるファイル形式の例を2つ挙げてください。', answer: 'テキスト / PDF / 画像 など', explanation: 'テキスト系は入力欄へ反映され、PDFや画像はAIへ直接送信されます。', difficulty: DIFF_LABELS[qDiff] },
+            { question: '集中タイマーの初期設定は何分ですか？', answer: '25分', explanation: 'ポモドーロテクニックの基本時間です。', difficulty: DIFF_LABELS[qDiff] },
+            { question: 'AI質問・解説タブで答えを伏せてヒントだけ出すモード名は？', answer: 'ヒントだけ', explanation: '自力で考えたいときに便利です。', difficulty: DIFF_LABELS[qDiff] },
+            { question: '英語翻訳モードでは和訳と要約に加えて何が出力されますか？', answer: '重要単語・熟語リスト', explanation: '文脈での意味と使い方の解説もセットで表示されます。', difficulty: DIFF_LABELS[qDiff] }
+          ];
+
+          const demoData = {
+            style: styleKey,
+            translation: isEnglishMode
+              ? 'このツールは質問解説と文書要約・クイズを1つの画面で使えるようにし、英語の文章やファイルも分かりやすく整理します。'
+              : '',
+            summary: `これは「${STYLE_LABELS[styleKey]}」スタイルのデモ結果です。APIキーを入力すると、実際の文章やPDF・画像の内容に合わせて出力します。`,
+            points: styleKey === 'todo'
+              ? [
+                  'Google AI Studio で Gemini APIキーを取得して入力する',
+                  '対象テキストまたはファイルを読み込んで実行する',
+                  '結果をコピーしてメモや学習ノートに活用する'
+                ]
+              : [
+                  '「一問一答クイズ」を選ぶと、問題数と難易度を指定して確認問題を作れます。',
+                  '答えを入力して「答え・解説を見る」を押し、自己採点できます。',
+                  '文書中の専門用語やキーワードも自動でピックアップして解説します。'
+                ],
+            quiz: isQuizMode ? demoQuizAll.slice(0, qCount) : [],
+            flashcards: styleKey === 'flashcards' ? [
+              { front: 'プロンプトとは？', back: 'AIに作業内容や条件を伝える指示文。' },
+              { front: 'localStorageとは？', back: 'ブラウザ内にデータを保存する仕組み。' },
+              { front: 'このツールの初期タイマーは？', back: '25分。ポモドーロテクニックの基本時間。' },
+              { front: '自動リトライは最大何回？', back: '最大2回。数秒待ってから再送信する。' }
+            ] : [],
+            vocabulary: isEnglishMode
+              ? [
+                  { word: 'summarize', meaning: '〜を要約する', note: '長文や記事の要点を短くまとめるときによく使われる動詞。' },
+                  { word: 'essential', meaning: '不可欠な、重要な', note: 'ポイントや重要要素を説明する文脈で頻出。' },
+                  { word: 'takeaway', meaning: '要点、持ち帰るべき教訓', note: 'ビジネスや記事のまとめで「結論・ポイント」の意味で使われる。' }
+                ]
+              : [],
+            glossary: [
+              { term: 'ローカルストレージ（localStorage）', desc: 'ブラウザ内にデータを保存する仕組み。ページを閉じてもAPIキーや履歴が残ります。' },
+              { term: 'プロンプト', desc: 'AIにどのような作業をしてほしいかを伝える指示文のこと。' }
+            ]
+          };
+          showDocResults(demoData);
+          saveHistoryItem({
+            type: 'doc',
+            title: `${docUploadedFileName || (text ? text.slice(0, 28) : '要約結果')} [${STYLE_LABELS[styleKey]}]`,
+            subtitle: demoData.summary,
+            payload: demoData
+          });
+          docStatus.textContent = '完了（デモモード）';
+          summarizeBtn.disabled = false;
+        }, 500);
+        return;
+      }
+
+      docStatus.textContent = styleKey === 'quiz'
+        ? `AIが難易度「${DIFF_LABELS[qDiff]}」の一問一答クイズ（${qCount}問）を作成中...`
+        : styleKey === 'english'
+          ? 'AIが英文を翻訳・要約して重要単語を抽出中...'
+          : 'AIが文書を読み取って要約＆用語解説を作成中...';
+
+      try {
+        const diffInstruction = {
+          easy: '基本的な用語や文中に書かれた明白な事実を問う「かんたん」な問題にしてください。',
+          normal: '文書の要点や仕組みの理解を問う「ふつう」レベルの問題にしてください。',
+          hard: '背景・理由・比較・細部の条件など、内容を深く理解していないと解けない「むずかしい」問題にしてください。'
+        }[qDiff];
+
+        const styleInstruction = {
+          standard: '読みやすく客観的な標準トーンでまとめてください。translation は空文字 ""、quiz は空配列 [] にしてください。',
+          quiz: `文書の内容から一問一答クイズを必ず ${qCount} 問作成し（quiz配列）、全体の要約（summary）と要点（points）も出力してください。難易度は「${DIFF_LABELS[qDiff]}」：${diffInstruction} translation は空文字 "" にしてください。`,
+          english: '英語の文書（または英語を含む文書）を自然で読みやすい日本語に翻訳し（translation）、全体の要約（summary）と要点（points）、さらに文脈上押さえておくべき重要な英単語・熟語（vocabulary を4〜7個）を出力してください。quiz は空配列 [] にしてください。',
+          note: '学習・整理ノート向けに、重要な用語・数値・結論・対比がパッと見でわかる簡潔な整理調でまとめてください。translation は空文字 ""、quiz は空配列 [] にしてください。',
+          simple: '専門知識がない人でも直感的にわかるよう、日常的なたとえややさしい言葉に噛み砕いて説明してください。translation は空文字 ""、quiz は空配列 [] にしてください。',
+          todo: '文書の内容をもとに、次に取るべき行動や実施ステップ（ToDo）を中心に箇条書きへ変換してください。translation は空文字 ""、quiz は空配列 [] にしてください。',
+          flashcards: '文書の重要事項を暗記カードにしてください。flashcards配列に10〜20枚を目安に作成し、frontには一問一答で思い出すための短い質問・用語、backには簡潔で正確な答えを入れてください。1枚につき1つの知識だけを扱い、文書にない情報は作らないでください。quizは空配列 [] にしてください。' 
+        }[styleKey];
+
+        const levelInstruction = {
+          short: '要約は2文以内、箇条書きは最も重要な3つに絞ってください。',
+          standard: '要約は3〜4文程度、箇条書きは5つ前後に整理してください。',
+          detailed: '要約は背景も含めて4〜6文程度、箇条書きは重要な細部も漏らさず6〜8つ程度にまとめてください。'
+        }[levelKey];
+
+        const prompt = `
+あなたは優秀な翻訳者・編集者・問題作成アシスタントです。
+以下の文書（テキストまたは添付ファイル）を読み取り、日本語で出力を作成してください。
+
+【出力スタイル指示】${styleInstruction}
+【分量指示】${levelInstruction}
+【用語解説指示】文書に出てくる専門用語・難解な語句・重要なキーワードを3〜5個選び、初心者にもわかる短い解説を付けてください。
+
+JSON以外の前置き・解説・コードブロックは一切出力しないでください。
+文字列内には改行やエスケープされていない二重引用符（"）を入れないでください。
+
+{
+  "translation": "英語翻訳モード時の自然な日本語訳（それ以外は空文字）",
+  "summary": "全体の要約文",
+  "points": [
+    "箇条書き1",
+    "箇条書き2"
+  ],
+  "quiz": [
+    {
+      "question": "一問一答の問題文",
+      "answer": "簡潔な正解",
+      "explanation": "なぜそうなるかの短い解説",
+      "difficulty": "${DIFF_LABELS[qDiff]}"
+    }
+  ],
+  "flashcards": [
+    { "front": "カード表面の質問", "back": "カード裏面の答え" }
+  ],
+  "vocabulary": [
+    {
+      "word": "重要な英単語・熟語",
+      "meaning": "日本語の意味",
+      "note": "文脈での使い方やニュアンスの短い解説"
+    }
+  ],
+  "glossary": [
+    {
+      "term": "専門用語・キーワード",
+      "desc": "わかりやすい短い解説"
+    }
+  ]
+}
+
+${text ? `--- 対象テキスト ---\n${text}` : ''}`;
+
+        const parts = [{ text: prompt }];
+        if (docUploadedBase64) {
+          parts.push({ inline_data: { mime_type: docUploadedMimeType, data: docUploadedBase64 } });
+        }
+
+        const json = await callGeminiWithRetry(
+          apiKey,
+          {
+            contents: [{ parts }],
+            generationConfig: { maxOutputTokens: 3072, temperature: 0.2 }
+          },
+          (msg) => { docStatus.textContent = msg; }
+        );
+
+        const rawText = json.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        const parsed = extractJsonOrFallback(rawText, (raw) => ({
+          translation: '',
+          summary: raw,
+          points: ['（※JSON形式での解析に失敗したため、AIの回答をそのまま上に表示しています）'],
+          quiz: [],
+          flashcards: [],
+          vocabulary: [],
+          glossary: []
+        }));
+
+        const data = {
+          style: styleKey,
+          translation: parsed.translation || '',
+          summary: parsed.summary || '-',
+          points: Array.isArray(parsed.points) ? parsed.points : [],
+          quiz: Array.isArray(parsed.quiz) ? parsed.quiz : [],
+          flashcards: Array.isArray(parsed.flashcards) ? parsed.flashcards : [],
+          vocabulary: Array.isArray(parsed.vocabulary) ? parsed.vocabulary : [],
+          glossary: Array.isArray(parsed.glossary) ? parsed.glossary : []
+        };
+
+        showDocResults(data);
+        saveHistoryItem({
+          type: 'doc',
+          title: `${docUploadedFileName || (text ? text.slice(0, 28) : '要約結果')} [${STYLE_LABELS[styleKey]}]`,
+          subtitle: data.summary,
+          payload: data
+        });
+        docStatus.textContent = '処理が完了しました！';
+      } catch (err) {
+        console.error(err);
+        docStatus.textContent = 'エラー: ' + err.message;
+      } finally {
+        summarizeBtn.disabled = false;
+      }
+    });
+
+    function loadLearningData() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY_LEARNING) || '{}');
+        return { cards: parsed.cards && typeof parsed.cards === 'object' ? parsed.cards : {}, events: Array.isArray(parsed.events) ? parsed.events : [] };
+      } catch { return { cards: {}, events: [] }; }
+    }
+
+    function saveLearningData() {
+      learningData.events = learningData.events.slice(-1200);
+      localStorage.setItem(STORAGE_KEY_LEARNING, JSON.stringify(learningData));
+      renderLearningDashboard();
+    }
+
+    function cardIdentity(card) {
+      const raw = `${currentDeckKey}|${card.front.trim()}|${card.back.trim()}`;
+      let hash = 2166136261;
+      for (let i = 0; i < raw.length; i++) { hash ^= raw.charCodeAt(i); hash = Math.imul(hash, 16777619); }
+      return `fc_${(hash >>> 0).toString(16)}`;
+    }
+
+    function getCardProgress(card) {
+      const id = card.id || cardIdentity(card);
+      return learningData.cards[id] || { repetitions: 0, intervalDays: 0, lapses: 0, dueAt: 0, mastered: false, lastReviewed: 0 };
+    }
+
+    function renderLearningDashboard() {
+      const now = Date.now();
+      const records = Object.values(learningData.cards);
+      const due = records.filter(r => !r.dueAt || r.dueAt <= now).length;
+      const mastered = records.filter(r => r.mastered).length;
+      document.getElementById('learningTotalReviews').textContent = learningData.events.length.toLocaleString('ja-JP');
+      document.getElementById('learningMastered').textContent = mastered.toLocaleString('ja-JP');
+      document.getElementById('learningDue').textContent = due.toLocaleString('ja-JP');
+      const chart = document.getElementById('learningWeekChart');
+      chart.innerHTML = '';
+      const days = [];
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate() - i);
+        const next = new Date(d); next.setDate(next.getDate() + 1);
+        const count = learningData.events.filter(t => t >= d.getTime() && t < next.getTime()).length;
+        days.push({ label: `${d.getMonth()+1}/${d.getDate()}`, count });
+      }
+      const max = Math.max(1, ...days.map(d => d.count));
+      days.forEach(d => {
+        const col = document.createElement('div'); col.className = 'learning-day';
+        const bar = document.createElement('div'); bar.className = 'learning-day-bar';
+        bar.style.height = `${Math.max(4, (d.count / max) * 58)}px`;
+        bar.title = `${d.label}: ${d.count}回`;
+        const label = document.createElement('small'); label.textContent = d.label;
+        col.append(bar, label); chart.appendChild(col);
+      });
+    }
+
+    function renderFlashcards(cards) {
+      const deckLabel = docUploadedFileName || docText.value.trim().slice(0, 100) || '読み込んだ文書';
+      currentDeckKey = deckLabel;
+      fullFlashcardDeck = cards.map(c => {
+        const item = { front: String(c.front), back: String(c.back) };
+        item.id = cardIdentity(item);
+        return item;
+      });
+      currentFlashcardFilter = 'all';
+      document.querySelectorAll('[data-card-filter]').forEach(b => b.classList.toggle('active', b.dataset.cardFilter === 'all'));
+      applyFlashcardFilter();
+      flashcardSection.classList.toggle('show', fullFlashcardDeck.length > 0);
+      if (!fullFlashcardDeck.length) {
+        flashcardFront.textContent = '暗記カードはありません';
+        flashcardBack.textContent = '';
+        flashcardCounter.textContent = '0 / 0';
+        flashcardKnownCount.textContent = 'カードが生成されませんでした。別のスタイルで再実行してください。';
+      }
+      renderLearningDashboard();
+    }
+
+    function applyFlashcardFilter() {
+      const now = Date.now();
+      if (currentFlashcardFilter === 'weak') {
+        activeFlashcards = fullFlashcardDeck.filter(c => { const p = getCardProgress(c); return p.lapses > 0 && !p.mastered; });
+      } else if (currentFlashcardFilter === 'due') {
+        activeFlashcards = fullFlashcardDeck.filter(c => { const p = getCardProgress(c); return !p.dueAt || p.dueAt <= now; });
+      } else activeFlashcards = [...fullFlashcardDeck];
+      flashcardIndex = 0;
+      flashcardKnown = new Set(activeFlashcards.map((c,i) => getCardProgress(c).mastered ? i : -1).filter(i => i >= 0));
+      document.querySelectorAll('[data-card-filter]').forEach(b => b.classList.toggle('active', b.dataset.cardFilter === currentFlashcardFilter));
+      if (!activeFlashcards.length) {
+        flashcardStage.classList.remove('flipped');
+        flashcardFront.textContent = currentFlashcardFilter === 'weak' ? '苦手カードはありません！' : currentFlashcardFilter === 'due' ? '今すぐ復習するカードはありません！' : '暗記カードはありません';
+        flashcardBack.textContent = '';
+        flashcardCounter.textContent = '0 / 0';
+        flashcardProgressBar.style.width = '0%';
+        flashcardKnownCount.textContent = '表示対象のカードがありません。';
+        document.getElementById('flashcardPrev').disabled = true;
+        document.getElementById('flashcardNext').disabled = true;
+        return;
+      }
+      updateFlashcardUI();
+    }
+
+    function updateFlashcardUI() {
+      const card = activeFlashcards[flashcardIndex];
+      if (!card) return;
+      flashcardStage.classList.remove('flipped');
+      flashcardFront.textContent = card.front;
+      flashcardBack.textContent = card.back;
+      flashcardCounter.textContent = `${flashcardIndex + 1} / ${activeFlashcards.length}`;
+      flashcardProgressBar.style.width = `${((flashcardIndex + 1) / activeFlashcards.length) * 100}%`;
+      const masteredInDeck = fullFlashcardDeck.filter(c => getCardProgress(c).mastered).length;
+      const dueInDeck = fullFlashcardDeck.filter(c => { const p = getCardProgress(c); return !p.dueAt || p.dueAt <= Date.now(); }).length;
+      flashcardKnownCount.textContent = `習得済み: ${masteredInDeck} / ${fullFlashcardDeck.length}　・　復習待ち: ${dueInDeck}`;
+      document.getElementById('flashcardFlip').textContent = '答えを見る';
+      document.getElementById('flashcardPrev').disabled = flashcardIndex === 0;
+      document.getElementById('flashcardNext').disabled = flashcardIndex === activeFlashcards.length - 1;
+    }
+
+    function flipFlashcard() {
+      if (!activeFlashcards.length) return;
+      const flipped = flashcardStage.classList.toggle('flipped');
+      document.getElementById('flashcardFlip').textContent = flipped ? '問題に戻る' : '答えを見る';
+    }
+
+    function recordFlashcardReview(remembered) {
+      const card = activeFlashcards[flashcardIndex];
+      if (!card) return;
+      const progress = getCardProgress(card);
+      const now = Date.now();
+      const intervals = [1, 3, 7, 14, 30, 60];
+      progress.lastReviewed = now;
+      if (remembered) {
+        progress.repetitions = (progress.repetitions || 0) + 1;
+        progress.intervalDays = intervals[Math.min(progress.repetitions - 1, intervals.length - 1)];
+        progress.dueAt = now + progress.intervalDays * 24 * 60 * 60 * 1000;
+        progress.mastered = progress.repetitions >= 3;
+        flashcardKnown.add(flashcardIndex);
+      } else {
+        progress.lapses = (progress.lapses || 0) + 1;
+        progress.repetitions = 0;
+        progress.intervalDays = 0;
+        progress.dueAt = now;
+        progress.mastered = false;
+        flashcardKnown.delete(flashcardIndex);
+      }
+      learningData.cards[card.id] = progress;
+      learningData.events.push(now);
+      saveLearningData();
+      const next = flashcardIndex < activeFlashcards.length - 1;
+      if (next) { flashcardIndex++; updateFlashcardUI(); }
+      else { updateFlashcardUI(); }
+    }
+
+    flashcardStage.addEventListener('click', flipFlashcard);
+    flashcardStage.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flipFlashcard(); }
+    });
+    document.getElementById('flashcardFlip').addEventListener('click', flipFlashcard);
+    document.getElementById('flashcardPrev').addEventListener('click', () => {
+      if (flashcardIndex > 0) { flashcardIndex--; updateFlashcardUI(); }
+    });
+    document.getElementById('flashcardNext').addEventListener('click', () => {
+      if (flashcardIndex < activeFlashcards.length - 1) { flashcardIndex++; updateFlashcardUI(); }
+    });
+    document.getElementById('flashcardKnown').addEventListener('click', () => recordFlashcardReview(true));
+    document.getElementById('flashcardAgain').addEventListener('click', () => recordFlashcardReview(false));
+    document.querySelectorAll('[data-card-filter]').forEach(btn => btn.addEventListener('click', () => {
+      currentFlashcardFilter = btn.dataset.cardFilter;
+      applyFlashcardFilter();
+    }));
+    document.getElementById('flashcardShuffle').addEventListener('click', () => {
+      for (let i = activeFlashcards.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [activeFlashcards[i], activeFlashcards[j]] = [activeFlashcards[j], activeFlashcards[i]];
+      }
+      flashcardIndex = 0; updateFlashcardUI();
+    });
+    document.getElementById('flashcardRestart').addEventListener('click', () => {
+      flashcardIndex = 0; updateFlashcardUI();
+    });
+    document.getElementById('learningResetBtn').addEventListener('click', () => {
+      if (!confirm('保存されている暗記カードの学習記録をすべてリセットします。よろしいですか？')) return;
+      learningData = { cards: {}, events: [] };
+      localStorage.removeItem(STORAGE_KEY_LEARNING);
+      saveLearningData();
+      applyFlashcardFilter();
+    });
+
+    function updateQuizScore(quizArray) {
+      const total = quizArray.length;
+      const correctCount = resQuizList.querySelectorAll('.quiz-card.correct').length;
+      quizScoreBadge.textContent = `スコア: ${correctCount} / ${total}`;
+    }
+
+    function showDocResults(data) {
+      const sKey = data.style || 'standard';
+      resStyleBadge.textContent = STYLE_LABELS[sKey] || '標準';
+      resPointsTitle.textContent = sKey === 'todo' ? '抽出されたToDo・アクション' : '要点（箇条書き）';
+
+      if (data.translation) {
+        resTranslation.textContent = data.translation;
+        translationSection.style.display = 'block';
+      } else {
+        resTranslation.textContent = '-';
+        translationSection.style.display = 'none';
+      }
+
+      resSummary.textContent = data.summary || '-';
+
+      resPoints.innerHTML = '';
+      (data.points || []).forEach((pt) => {
+        const li = document.createElement('li');
+        li.textContent = pt;
+        resPoints.appendChild(li);
+      });
+
+      const cards = Array.isArray(data.flashcards) ? data.flashcards.filter(c => c && c.front && c.back) : [];
+      renderFlashcards(cards);
+
+      resQuizList.innerHTML = '';
+      const quizList = Array.isArray(data.quiz) ? data.quiz : [];
+      if (quizList.length > 0) {
+        quizList.forEach((q, idx) => {
+          const card = document.createElement('div');
+          card.className = 'quiz-card';
+
+          const top = document.createElement('div');
+          top.className = 'quiz-q-top';
+          const num = document.createElement('span');
+          num.className = 'quiz-num';
+          num.textContent = `Q${idx + 1}`;
+          const diff = document.createElement('span');
+          diff.className = 'quiz-diff';
+          diff.textContent = q.difficulty || 'ふつう';
+          top.appendChild(num);
+          top.appendChild(diff);
+
+          const question = document.createElement('div');
+          question.className = 'quiz-question';
+          question.textContent = q.question || '';
+
+          const input = document.createElement('input');
+          input.type = 'text';
+          input.placeholder = '自分の答えを入力（空欄のまま答えを見てもOK）';
+
+          const actions = document.createElement('div');
+          actions.className = 'quiz-actions';
+
+          const toggleBtn = document.createElement('button');
+          toggleBtn.type = 'button';
+          toggleBtn.className = 'btn-sub';
+          toggleBtn.textContent = '答え・解説を見る';
+
+          const okBtn = document.createElement('button');
+          okBtn.type = 'button';
+          okBtn.className = 'btn-judge ok';
+          okBtn.textContent = '○ 正解';
+
+          const ngBtn = document.createElement('button');
+          ngBtn.type = 'button';
+          ngBtn.className = 'btn-judge ng';
+          ngBtn.textContent = '× 間違えた';
+
+          actions.appendChild(toggleBtn);
+          actions.appendChild(okBtn);
+          actions.appendChild(ngBtn);
+
+          const answerBox = document.createElement('div');
+          answerBox.className = 'quiz-answer-box';
+
+          const ansLabel = document.createElement('div');
+          ansLabel.className = 'quiz-answer-label';
+          ansLabel.textContent = `正解: ${q.answer || '-'}`;
+
+          const exp = document.createElement('div');
+          exp.className = 'quiz-exp';
+          exp.textContent = q.explanation || '';
+
+          answerBox.appendChild(ansLabel);
+          if (q.explanation) answerBox.appendChild(exp);
+
+          toggleBtn.addEventListener('click', () => {
+            const isShown = answerBox.classList.toggle('show');
+            toggleBtn.textContent = isShown ? '答えを隠す' : '答え・解説を見る';
+          });
+
+          okBtn.addEventListener('click', () => {
+            card.classList.remove('wrong');
+            card.classList.add('correct');
+            okBtn.classList.add('active');
+            ngBtn.classList.remove('active');
+            updateQuizScore(quizList);
+          });
+
+          ngBtn.addEventListener('click', () => {
+            card.classList.remove('correct');
+            card.classList.add('wrong');
+            ngBtn.classList.add('active');
+            okBtn.classList.remove('active');
+            updateQuizScore(quizList);
+          });
+
+          card.appendChild(top);
+          card.appendChild(question);
+          card.appendChild(input);
+          card.appendChild(actions);
+          card.appendChild(answerBox);
+          resQuizList.appendChild(card);
+        });
+        updateQuizScore(quizList);
+        quizSection.style.display = 'block';
+        document.getElementById('quizWrongOnlyBtn').style.display = 'inline-block';
+        document.getElementById('quizShowAllBtn').style.display = 'none';
+        document.getElementById('quizWrongOnlyBtn').onclick = () => {
+          const wrong = Array.from(resQuizList.children).filter(el => el.classList.contains('wrong'));
+          Array.from(resQuizList.children).forEach(el => { el.style.display = el.classList.contains('wrong') ? '' : 'none'; });
+          document.getElementById('quizWrongOnlyBtn').style.display = 'none';
+          document.getElementById('quizShowAllBtn').style.display = 'inline-block';
+          if (!wrong.length) docStatus.textContent = 'まだ間違えた問題はありません。各問題の「× 間違えた」を押すとここに集められます。';
+        };
+        document.getElementById('quizShowAllBtn').onclick = () => {
+          Array.from(resQuizList.children).forEach(el => { el.style.display = ''; });
+          document.getElementById('quizWrongOnlyBtn').style.display = 'inline-block';
+          document.getElementById('quizShowAllBtn').style.display = 'none';
+        };
+      } else {
+        quizSection.style.display = 'none';
+      }
+
+      resVocab.innerHTML = '';
+      const vocabulary = Array.isArray(data.vocabulary) ? data.vocabulary : [];
+      if (vocabulary.length > 0) {
+        vocabulary.forEach((v) => {
+          const item = document.createElement('div');
+          item.className = 'vocab-item';
+
+          const top = document.createElement('div');
+          top.className = 'vocab-top';
+
+          const wordEl = document.createElement('span');
+          wordEl.className = 'vocab-word';
+          wordEl.textContent = v.word || '';
+
+          const meaningEl = document.createElement('span');
+          meaningEl.className = 'vocab-meaning';
+          meaningEl.textContent = v.meaning || '';
+
+          top.appendChild(wordEl);
+          if (v.meaning) top.appendChild(meaningEl);
+
+          const noteEl = document.createElement('div');
+          noteEl.className = 'vocab-note';
+          noteEl.textContent = v.note || '';
+
+          item.appendChild(top);
+          if (v.note) item.appendChild(noteEl);
+          resVocab.appendChild(item);
+        });
+        vocabSection.style.display = 'block';
+      } else {
+        vocabSection.style.display = 'none';
+      }
+
+      resGlossary.innerHTML = '';
+      const glossary = Array.isArray(data.glossary) ? data.glossary : [];
+      if (glossary.length > 0) {
+        glossary.forEach((g) => {
+          const item = document.createElement('div');
+          item.className = 'glossary-item';
+
+          const termEl = document.createElement('div');
+          termEl.className = 'glossary-term';
+          termEl.textContent = g.term || '';
+
+          const descEl = document.createElement('div');
+          descEl.className = 'glossary-desc';
+          descEl.textContent = g.desc || '';
+
+          item.appendChild(termEl);
+          item.appendChild(descEl);
+          resGlossary.appendChild(item);
+        });
+        glossarySection.style.display = 'block';
+      } else {
+        glossarySection.style.display = 'none';
+      }
+
+      docResults.style.display = 'flex';
+    }
+
+    copyBtn.addEventListener('click', () => {
+      const pointsText = Array.from(resPoints.querySelectorAll('li'))
+        .map((li) => `・${li.textContent}`)
+        .join('\n');
+      const quizItems = Array.from(resQuizList.querySelectorAll('.quiz-card')).map((el) => {
+        const n = el.querySelector('.quiz-num')?.textContent || '';
+        const q = el.querySelector('.quiz-question')?.textContent || '';
+        const a = el.querySelector('.quiz-answer-label')?.textContent || '';
+        return `${n}. ${q}\n   ${a}`;
+      });
+      const vocabItems = Array.from(resVocab.querySelectorAll('.vocab-item')).map((el) => {
+        const w = el.querySelector('.vocab-word')?.textContent || '';
+        const m = el.querySelector('.vocab-meaning')?.textContent || '';
+        const n = el.querySelector('.vocab-note')?.textContent || '';
+        return `・${w}（${m}）${n ? ` - ${n}` : ''}`;
+      });
+      const glossaryItems = Array.from(resGlossary.querySelectorAll('.glossary-item')).map((el) => {
+        const t = el.querySelector('.glossary-term')?.textContent || '';
+        const d = el.querySelector('.glossary-desc')?.textContent || '';
+        return `・${t}: ${d}`;
+      });
+
+      let fullText = `【スタイル: ${resStyleBadge.textContent}】`;
+      if (translationSection.style.display !== 'none') {
+        fullText += `\n\n【日本語訳】\n${resTranslation.textContent}`;
+      }
+      fullText += `\n\n【全体の要約】\n${resSummary.textContent}\n\n【${resPointsTitle.textContent}】\n${pointsText}`;
+      if (quizItems.length > 0) {
+        fullText += `\n\n【一問一答クイズ】\n${quizItems.join('\n')}`;
+      }
+      if (fullFlashcardDeck.length > 0) {
+        fullText += `\n\n【暗記カード】\n${fullFlashcardDeck.map((c, i) => `${i + 1}. ${c.front}\n   ${c.back}`).join('\n')}`;
+      }
+      if (vocabItems.length > 0) {
+        fullText += `\n\n【重要単語・熟語リスト】\n${vocabItems.join('\n')}`;
+      }
+      if (glossaryItems.length > 0) {
+        fullText += `\n\n【専門用語・キーワード解説】\n${glossaryItems.join('\n')}`;
+      }
+
+      copyToClipboard(fullText, () => {
+        copyBtn.textContent = 'コピーしました！';
+        setTimeout(() => { copyBtn.textContent = '結果をコピー'; }, 1500);
+      });
+    });
+
+    // --- 全画面表示（対応ブラウザのみ。iOS Safariでは通常表示にフォールバック） ---
+    const fullscreenBtn = document.getElementById('fullscreenBtn');
+    const updateFullscreenButton = () => {
+      const active = !!document.fullscreenElement;
+      document.body.classList.toggle('is-fullscreen', active);
+      fullscreenBtn.textContent = active ? '⤢ 全画面を終了' : '⛶ 全画面';
+      fullscreenBtn.setAttribute('aria-label', active ? '全画面表示を終了' : '全画面表示に切り替え');
+    };
+    fullscreenBtn.addEventListener('click', async () => {
+      try {
+        if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+          await document.documentElement.requestFullscreen();
+        } else if (document.fullscreenElement && document.exitFullscreen) {
+          await document.exitFullscreen();
+        } else {
+          document.body.classList.toggle('wide-view');
+          fullscreenBtn.textContent = document.body.classList.contains('wide-view') ? '⤢ 標準表示' : '⛶ 全画面';
+        }
+      } catch (err) {
+        document.body.classList.toggle('wide-view');
+        fullscreenBtn.textContent = document.body.classList.contains('wide-view') ? '⤢ 標準表示' : '⛶ 全画面';
+      }
+      updateFullscreenButton();
+    });
+    document.addEventListener('fullscreenchange', updateFullscreenButton);
+
+    // --- 8. キーボードショートカット（Ctrl/Cmd + Enter） ---
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        const isStudyTab = document.getElementById('studyTab').classList.contains('active');
+        if (isStudyTab && !studyAskBtn.disabled) {
+          studyAskBtn.click();
+        } else if (!isStudyTab && !summarizeBtn.disabled) {
+          summarizeBtn.click();
+        }
+      }
+    });
+  </script>
+</body>
+</html>
